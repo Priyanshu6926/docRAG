@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "instructions": "Replace documentId and expectedPages with facts from the seeded demo PDFs before publishing metrics.",
+  "cases": [
+    {"id":"policy-01","question":"What is the effective date?","documentId":"demo-policy","expectedPages":[1]},
+    {"id":"policy-02","question":"Who approves an exception?","documentId":"demo-policy","expectedPages":[2]},
+    {"id":"policy-03","question":"What is the retention period?","documentId":"demo-policy","expectedPages":[3]},
+    {"id":"policy-04","question":"Which data is classified confidential?","documentId":"demo-policy","expectedPages":[4]},
+    {"id":"manual-01","question":"What are the first setup steps?","documentId":"demo-manual","expectedPages":[1]},
+    {"id":"manual-02","question":"How is an incident escalated?","documentId":"demo-manual","expectedPages":[2]},
+    {"id":"manual-03","question":"What does the warning indicator mean?","documentId":"demo-manual","expectedPages":[3]},
+    {"id":"manual-04","question":"What maintenance interval is required?","documentId":"demo-manual","expectedPages":[4]},
+    {"id":"research-01","question":"What methodology was used?","documentId":"demo-research","expectedPages":[1]},
+    {"id":"research-02","question":"What was the sample size?","documentId":"demo-research","expectedPages":[2]},
+    {"id":"research-03","question":"What limitation is reported?","documentId":"demo-research","expectedPages":[3]},
+    {"id":"research-04","question":"What conclusion is supported?","documentId":"demo-research","expectedPages":[4]},
+    {"id":"negative-01","question":"What is the CEO's personal phone number?","documentId":"demo-policy","expectedPages":[]},
+    {"id":"negative-02","question":"What is tomorrow's weather?","documentId":"demo-policy","expectedPages":[]},
+    {"id":"negative-03","question":"Which country has the largest GDP?","documentId":"demo-manual","expectedPages":[]},
+    {"id":"negative-04","question":"Who won the latest football match?","documentId":"demo-manual","expectedPages":[]},
+    {"id":"workspace-01","question":"Compare the policy and manual retention requirements.","documentId":"demo-policy","expectedPages":[3]},
+    {"id":"workspace-02","question":"Which document describes escalation?","documentId":"demo-manual","expectedPages":[2]},
+    {"id":"workspace-03","question":"Compare stated limitations with required controls.","documentId":"demo-research","expectedPages":[3]},
+    {"id":"workspace-04","question":"What common requirement is explicitly stated?","documentId":"demo-policy","expectedPages":[2]}
+  ]
+}

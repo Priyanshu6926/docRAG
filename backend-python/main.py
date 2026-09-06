@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from ingest import ingest_pdf, delete_collection
-from query import query_rag
+from rag_query import query_rag, LLMUnavailableError
 
 app = FastAPI(
     title="DocTalk RAG Microservice",
@@ -37,6 +37,16 @@ class QueryRequest(BaseModel):
     documentId: str
     collectionName: str
     question: str
+    chatHistory: Optional[List[ChatTurn]] = []
+
+class WorkspaceDocument(BaseModel):
+    documentId: str
+    collectionName: str
+    documentName: str = ""
+
+class WorkspaceQueryRequest(BaseModel):
+    question: str
+    documents: List[WorkspaceDocument]
     chatHistory: Optional[List[ChatTurn]] = []
 
 @app.get("/health")
@@ -72,17 +82,28 @@ def handle_ingest(req: IngestRequest):
 def handle_query(req: QueryRequest):
     try:
         history_list = [turn.model_dump() for turn in req.chatHistory] if req.chatHistory else []
-        result = query_rag(
-            collection_name=req.collectionName,
-            question=req.question,
-            chat_history=history_list
-        )
+        result = query_rag(req.question, [{"document_id": req.documentId, "collection_name": req.collectionName, "document_name": ""}], history_list)
         return result
+    except LLMUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
     except ValueError as ve:
         raise HTTPException(status_code=404, detail=str(ve))
     except Exception as e:
         print(f"Error during RAG query: {e}")
         raise HTTPException(status_code=500, detail=f"Query failed: {str(e)}")
+
+@app.post("/rag/workspace/query")
+def handle_workspace_query(req: WorkspaceQueryRequest):
+    if not 1 <= len(req.documents) <= 5:
+        raise HTTPException(status_code=400, detail="A workspace must contain between 1 and 5 documents.")
+    try:
+        history = [turn.model_dump() for turn in req.chatHistory] if req.chatHistory else []
+        documents = [{"document_id": item.documentId, "collection_name": item.collectionName, "document_name": item.documentName} for item in req.documents]
+        return query_rag(req.question, documents, history)
+    except LLMUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
 
 @app.delete("/rag/document/{document_id}")
 def handle_delete(document_id: str):

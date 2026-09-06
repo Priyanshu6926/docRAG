@@ -19,6 +19,8 @@ export default function Documents() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [creatingWorkspace, setCreatingWorkspace] = useState(false);
 
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem('doctalk_user') || '{}');
@@ -80,6 +82,14 @@ export default function Documents() {
     const sizes = ['B', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+  };
+
+  const toggleSelected = (docId) => setSelectedIds((ids) => ids.includes(docId) ? ids.filter((id) => id !== docId) : ids.length < 5 ? [...ids, docId] : ids);
+  const createWorkspace = async () => {
+    const name = window.prompt('Name this research workspace:');
+    if (!name?.trim()) return;
+    setCreatingWorkspace(true);
+    try { const response = await apiClient.post('/workspaces', { name, documentIds: selectedIds }); navigate(`/workspace/${response.data._id}`); } catch (err) { alert(err.response?.data?.error || 'Could not create workspace.'); } finally { setCreatingWorkspace(false); }
   };
 
   return (
@@ -147,6 +157,7 @@ export default function Documents() {
                 {documents.length} File{documents.length !== 1 ? 's' : ''}
               </span>
             </div>
+            {selectedIds.length > 0 && <button disabled={creatingWorkspace} onClick={createWorkspace} className="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white">Research with {selectedIds.length} selected</button>}
           </div>
 
           {loading ? (
@@ -183,6 +194,8 @@ export default function Documents() {
                         <FileText className="w-5 h-5" />
                       </div>
 
+                      {doc.status === 'ready' && <label onClick={(e) => e.stopPropagation()} className="absolute left-5 top-17 text-[11px] text-slate-400 flex gap-1 items-center"><input type="checkbox" checked={selectedIds.includes(doc._id)} onChange={() => toggleSelected(doc._id)} /> Research workspace</label>}
+
                       {/* Status Badges */}
                       {doc.status === 'ready' && (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold badge-emerald">
@@ -207,7 +220,7 @@ export default function Documents() {
                     </div>
 
                     {/* Document Title */}
-                    <h3 className="font-semibold text-white text-sm mb-1 line-clamp-1 group-hover:text-cyan-300 transition-colors">
+                    <h3 className="font-semibold text-white text-sm mb-1 line-clamp-1 group-hover:text-cyan-300 transition-colors mt-5">
                       {doc.fileName}
                     </h3>
 

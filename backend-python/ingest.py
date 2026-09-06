@@ -1,4 +1,7 @@
 import os
+import time
+import tempfile
+import requests
 import pymupdf
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import chromadb
@@ -15,6 +18,13 @@ chroma_client = chromadb.PersistentClient(path=CHROMA_PERSIST_DIR)
 
 def resolve_file_path(file_path: str) -> str:
     """Helper to locate PDF across Docker container volume mounts and local dev directories."""
+    if file_path.startswith(("http://", "https://")):
+        response = requests.get(file_path, timeout=60)
+        response.raise_for_status()
+        temp = tempfile.NamedTemporaryFile(prefix="doctalk-", suffix=".pdf", delete=False)
+        temp.write(response.content)
+        temp.close()
+        return temp.name
     if os.path.exists(file_path):
         return file_path
     
@@ -38,7 +48,9 @@ def ingest_pdf(document_id: str, file_path: str, collection_name: str):
     Parses PDF preserving page numbers, chunks text, generates embeddings,
     and stores in ChromaDB.
     """
+    started = time.perf_counter()
     target_path = resolve_file_path(file_path)
+    downloaded_file = target_path != file_path
     if not os.path.exists(target_path):
         raise FileNotFoundError(f"PDF file not found at path: {file_path}")
 
@@ -55,6 +67,11 @@ def ingest_pdf(document_id: str, file_path: str, collection_name: str):
         pages_data.append({"page_num": i + 1, "text": text})
 
     doc.close()
+    if downloaded_file:
+        try:
+            os.unlink(target_path)
+        except OSError:
+            pass
 
     # Scanned document detection check
     if len(total_text.strip()) < 30:
@@ -120,7 +137,8 @@ def ingest_pdf(document_id: str, file_path: str, collection_name: str):
     return {
         "status": "ready",
         "pageCount": page_count,
-        "chunkCount": len(all_chunks)
+        "chunkCount": len(all_chunks),
+        "ingestionLatencyMs": round((time.perf_counter() - started) * 1000)
     }
 
 def delete_collection(collection_name: str):

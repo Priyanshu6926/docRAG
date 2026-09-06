@@ -1,0 +1,14 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Send, Loader2, Layers3 } from 'lucide-react';
+import apiClient from '../api/client';
+import ChatBubble from '../components/ChatBubble';
+
+export default function Workspace() {
+  const { workspaceId } = useParams(); const navigate = useNavigate();
+  const [workspace, setWorkspace] = useState(null); const [message, setMessage] = useState(''); const [sending, setSending] = useState(false); const [activeCitation, setActiveCitation] = useState(null);
+  useEffect(() => { apiClient.get(`/workspaces/${workspaceId}`).then((r) => setWorkspace(r.data)).catch(() => navigate('/documents')); }, [workspaceId, navigate]);
+  const ask = async (event) => { event.preventDefault(); if (!message.trim() || sending) return; const content = message.trim(); setMessage(''); setSending(true); try { const response = await apiClient.post(`/workspaces/${workspaceId}/message`, { message: content }); setWorkspace((current) => ({ ...current, messages: response.data.messages })); } finally { setSending(false); } };
+  if (!workspace) return <div className="min-h-screen bg-[#07090e] text-slate-400 grid place-items-center"><Loader2 className="animate-spin" /></div>;
+  return <div className="min-h-screen bg-[#07090e] text-slate-100 flex flex-col"><header className="p-4 border-b border-slate-800 flex justify-between"><button onClick={() => navigate('/documents')} className="text-xs flex gap-2 items-center text-slate-300"><ArrowLeft className="w-4" />Documents</button><div className="text-right"><h1 className="font-bold">{workspace.name}</h1><p className="text-[11px] text-cyan-300 flex gap-1 justify-end"><Layers3 className="w-3" />{workspace.documentIds.length} evidence documents</p></div></header><main className="w-full max-w-4xl mx-auto flex-1 p-4 flex flex-col"><div className="flex-1 overflow-auto">{workspace.messages.length ? workspace.messages.map((item, index) => <ChatBubble key={index} message={item} onCitationClick={setActiveCitation} />) : <p className="text-center text-slate-400 mt-24">Ask a question across your selected documents. Every answer must show its evidence.</p>}</div>{activeCitation?.sourceUrl && <a className="text-xs text-cyan-300 mb-2" target="_blank" rel="noreferrer" href={`${import.meta.env.VITE_API_ORIGIN || 'http://localhost:5000'}${activeCitation.sourceUrl}`}>Open {activeCitation.documentName || 'source'} page {activeCitation.page} ↗</a>}<form className="flex gap-2" onSubmit={ask}><input className="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-4 py-3 text-sm" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Compare or ask across the selected documents..." /><button disabled={sending} className="p-3 rounded-xl bg-indigo-600"><Send className="w-4" /></button></form></main></div>;
+}

@@ -9,7 +9,10 @@ export const authMiddleware = async (req, res, next) => {
     }
 
     const token = authHeader.split(' ')[1];
-    const secret = process.env.JWT_SECRET || 'doctalk_super_secret_jwt_key_2026';
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      return res.status(503).json({ error: 'Authentication is not configured on this server' });
+    }
 
     const decoded = jwt.verify(token, secret);
     const user = await User.findById(decoded.userId).select('-passwordHash');

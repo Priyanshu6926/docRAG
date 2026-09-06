@@ -5,7 +5,10 @@ import User from '../models/User.js';
 import { authMiddleware } from '../middleware/auth.js';
 
 const router = express.Router();
-const JWT_SECRET = process.env.JWT_SECRET || 'doctalk_super_secret_jwt_key_2026';
+const getJwtSecret = () => {
+  if (!process.env.JWT_SECRET) throw new Error('Authentication is not configured');
+  return process.env.JWT_SECRET;
+};
 
 // POST /api/auth/signup
 router.post('/signup', async (req, res) => {
@@ -34,7 +37,7 @@ router.post('/signup', async (req, res) => {
       passwordHash
     });
 
-    const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign({ userId: user._id }, getJwtSecret(), { expiresIn: '7d' });
 
     res.status(201).json({
       token,
@@ -69,7 +72,7 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Invalid email or password' });
     }
 
-    const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign({ userId: user._id }, getJwtSecret(), { expiresIn: '7d' });
 
     res.json({
       token,

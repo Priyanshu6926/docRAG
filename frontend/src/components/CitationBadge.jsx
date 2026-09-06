@@ -11,7 +11,7 @@ export default function CitationBadge({ citation, onClick }) {
       title="Click to open source page passage snippet"
     >
       <Bookmark className="w-3 h-3 text-cyan-400" />
-      <span>Page {pageNum}</span>
+      <span>{citation.documentName ? `${citation.documentName} · ` : ''}Page {pageNum}</span>
     </button>
   );
 }

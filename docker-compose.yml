@@ -22,6 +22,8 @@ services:
       - GEMINI_API_KEY=${GEMINI_API_KEY}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - CHROMA_PERSIST_DIR=/app/chroma_db
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - RAG_MIN_CONFIDENCE=${RAG_MIN_CONFIDENCE:-0.28}
     volumes:
       - shared-uploads:/app/uploads
       - chroma-data:/app/chroma_db
@@ -39,8 +41,9 @@ services:
     environment:
       - PORT=5000
       - MONGO_URI=mongodb://mongodb:27017/doctalk
-      - JWT_SECRET=${JWT_SECRET:-doctalk_super_secret_jwt_key_2026}
+      - JWT_SECRET=${JWT_SECRET}
       - PYTHON_SERVICE_URL=http://python-rag:8000
+      - CLIENT_ORIGIN=${CLIENT_ORIGIN:-http://localhost:3000}
     volumes:
       - shared-uploads:/app/uploads
     depends_on:

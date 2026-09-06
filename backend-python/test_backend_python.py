@@ -1,10 +1,11 @@
 import os
 import tempfile
+from unittest.mock import patch
 import pymupdf
 from fastapi.testclient import TestClient
 from main import app
 from ingest import ingest_pdf, delete_collection
-from query import query_rag
+from rag_query import query_rag
 
 client = TestClient(app)
 
@@ -51,11 +52,16 @@ def test_ingest_and_query_flow():
         print("✓ Ingest PDF logic passed")
         
         # 2. Test Query logic
-        query_res = query_rag(
-            collection_name=collection_name,
-            question="What are the security and encryption standards?",
-            chat_history=[]
-        )
+        with patch('rag_query.generate_grounded_answer', side_effect=lambda _prompt, ids: {
+            'answer': 'The manual describes security and encryption standards.',
+            'answerable': True,
+            'citation_chunk_ids': ids
+        }):
+            query_res = query_rag(
+                question="What are the security and encryption standards?",
+                documents=[{'document_id': doc_id, 'collection_name': collection_name, 'document_name': 'Manual'}],
+                chat_history=[]
+            )
         assert "answer" in query_res
         assert isinstance(query_res["citations"], list)
         assert len(query_res["citations"]) > 0
@@ -75,12 +81,15 @@ def test_ingest_and_query_flow():
         print("✓ API POST /rag/ingest passed")
         
         # 4. Test API Query Endpoint
-        api_query_res = client.post("/rag/query", json={
-            "documentId": doc_id,
-            "collectionName": collection_name,
-            "question": "Tell me about Chapter 1",
-            "chatHistory": []
-        })
+        with patch('rag_query.generate_grounded_answer', side_effect=lambda _prompt, ids: {
+            'answer': 'Chapter 1 introduces private document chat.', 'answerable': True, 'citation_chunk_ids': ids
+        }):
+            api_query_res = client.post("/rag/query", json={
+                "documentId": doc_id,
+                "collectionName": collection_name,
+                "question": "Tell me about Chapter 1",
+                "chatHistory": []
+            })
         assert api_query_res.status_code == 200
         q_data = api_query_res.json()
         assert "answer" in q_data

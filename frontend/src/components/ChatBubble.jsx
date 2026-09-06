@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Bot, User, Sparkles, Copy, Check } from 'lucide-react';
 import CitationBadge from './CitationBadge';
+import EvidenceScorecard from './EvidenceScorecard';
 
 export default function ChatBubble({ message, onCitationClick }) {
   const isUser = message.role === 'user';
@@ -51,6 +52,7 @@ export default function ChatBubble({ message, onCitationClick }) {
         </div>
 
         {/* Citations Row */}
+        <EvidenceScorecard message={message} />
         {!isUser && message.citations && message.citations.length > 0 && (
           <div className="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-slate-400 flex items-center gap-1.5 font-heading">

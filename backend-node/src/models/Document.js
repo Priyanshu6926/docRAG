@@ -13,7 +13,11 @@ const documentSchema = new mongoose.Schema({
   },
   filePath: {
     type: String,
-    required: true
+    default: ''
+  },
+  storageKey: {
+    type: String,
+    default: ''
   },
   fileSize: {
     type: Number,
@@ -35,6 +39,14 @@ const documentSchema = new mongoose.Schema({
   chromaCollectionName: {
     type: String,
     required: true
+  },
+  ingestionLatencyMs: {
+    type: Number,
+    default: 0
+  },
+  chunkCount: {
+    type: Number,
+    default: 0
   },
   createdAt: {
     type: Date,

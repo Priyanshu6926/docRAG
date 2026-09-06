@@ -3,6 +3,7 @@ import axios from 'axios';
 import Document from '../models/Document.js';
 import Chat from '../models/Chat.js';
 import { authMiddleware } from '../middleware/auth.js';
+import { createSourceUrl } from './documents.js';
 
 const router = express.Router();
 const PYTHON_SERVICE_URL = process.env.PYTHON_SERVICE_URL || 'http://localhost:8000';
@@ -63,7 +64,11 @@ router.post('/:documentId/message', authMiddleware, async (req, res) => {
     }
 
     const answer = ragResult.answer || "I couldn't find an answer in this document.";
-    const citations = ragResult.citations || [];
+    const citations = (ragResult.citations || []).map((citation) => ({
+      ...citation,
+      snippet: citation.excerpt || citation.snippet || '',
+      sourceUrl: createSourceUrl(citation.documentId || doc._id, req.user._id, citation.page)
+    }));
 
     // Push user & assistant messages to MongoDB
     chat.messages.push({
@@ -77,15 +82,28 @@ router.post('/:documentId/message', authMiddleware, async (req, res) => {
       role: 'assistant',
       content: answer,
       citations,
+      grounded: Boolean(ragResult.grounded),
+      confidence: ragResult.confidence || 0,
+      retrievalMetrics: ragResult.retrievalMetrics || {},
       timestamp: new Date()
     });
 
     await chat.save();
 
+    const messages = chat.messages.map((message) => ({
+      ...(message.toObject ? message.toObject() : message),
+      citations: (message.citations || []).map((citation) => ({
+        ...(citation.toObject ? citation.toObject() : citation),
+        sourceUrl: citation.documentId ? createSourceUrl(citation.documentId, req.user._id, citation.page) : citation.sourceUrl
+      }))
+    }));
     res.json({
       answer,
       citations,
-      messages: chat.messages
+      grounded: Boolean(ragResult.grounded),
+      confidence: ragResult.confidence || 0,
+      retrievalMetrics: ragResult.retrievalMetrics || {},
+      messages
     });
   } catch (error) {
     console.error('Chat message processing error:', error);
@@ -108,11 +126,19 @@ router.get('/:documentId', authMiddleware, async (req, res) => {
       chat = { documentId: doc._id, messages: [] };
     }
 
+    const hydratedMessages = chat.messages.map((message) => ({
+      ...(message.toObject ? message.toObject() : message),
+      citations: (message.citations || []).map((citation) => ({
+        ...(citation.toObject ? citation.toObject() : citation),
+        sourceUrl: citation.documentId ? createSourceUrl(citation.documentId, req.user._id, citation.page) : citation.sourceUrl
+      }))
+    }));
+
     res.json({
       documentId: doc._id,
       fileName: doc.fileName,
       status: doc.status,
-      messages: chat.messages
+      messages: hydratedMessages
     });
   } catch (error) {
     console.error('Fetch chat history error:', error);

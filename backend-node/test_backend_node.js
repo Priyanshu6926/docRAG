@@ -10,6 +10,9 @@ import User from './src/models/User.js';
 import Document from './src/models/Document.js';
 import Chat from './src/models/Chat.js';
 
+// The production server deliberately has no default secret; tests provide one.
+process.env.JWT_SECRET = 'test-only-secret-not-for-production';
+
 const TEST_PORT = 5005;
 const TEST_MONGO_URI = 'mongodb://localhost:27017/doctalk_test';
 const TEST_BASE_URL = `http://localhost:${TEST_PORT}`;

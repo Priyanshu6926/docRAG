@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Documents from './pages/Documents';
 import Chat from './pages/Chat';
+import Workspace from './pages/Workspace';
 
 // Protected Route Guard Component
 const ProtectedRoute = ({ children }) => {
@@ -34,6 +35,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/workspace/:workspaceId" element={<ProtectedRoute><Workspace /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/documents" replace />} />
       </Routes>
     </BrowserRouter>

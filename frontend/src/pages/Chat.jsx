@@ -239,6 +239,7 @@ export default function Chat() {
                   <span className="inline-block px-3 py-1 rounded-md text-xs font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
                     Page {typeof activeSnippet === 'object' ? activeSnippet.page : activeSnippet}
                   </span>
+                  {activeSnippet?.sourceUrl && <a href={`${import.meta.env.VITE_API_ORIGIN || 'http://localhost:5000'}${activeSnippet.sourceUrl}`} target="_blank" rel="noreferrer" className="text-[11px] text-cyan-300 hover:text-cyan-100">Open PDF page ↗</a>}
                   <button
                     onClick={copySnippet}
                     className="flex items-center gap-1 text-[11px] font-mono text-slate-400 hover:text-white cursor-pointer"
@@ -253,7 +254,7 @@ export default function Chat() {
                 </h4>
                 <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono text-slate-300 leading-relaxed max-h-96 overflow-y-auto shadow-inner">
                   {typeof activeSnippet === 'object' && activeSnippet.snippet
-                    ? activeSnippet.snippet
+                    ? activeSnippet.excerpt || activeSnippet.snippet
                     : 'Source text passage from retrieved vector embedding chunk.'}
                 </div>
               </div>
