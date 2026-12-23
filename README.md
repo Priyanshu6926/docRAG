@@ -192,4 +192,4 @@ For a portfolio demo, deploy the React app to Vercel, Node and FastAPI as separa
 3. Ask an unsupported question and show the explicit refusal.
 4. Create a two-document workspace and ask a comparison question; point out document-labelled sources.
 5. Close with the benchmark command and architecture diagram above.
-# docRAG
+
